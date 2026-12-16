@@ -48,6 +48,27 @@
   .foto-btn{display:block;width:100%;min-height:68px;font-size:1.2rem;font-weight:bold;border-radius:14px;
     background:#262626;color:#fff;border:3px solid #ffc400;padding:16px}
   .foto-remover{min-height:52px;font-size:1rem;font-weight:bold;background:none;color:#ff8a80;border:none;padding:10px 18px}
+  .foto-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .foto-item{background:#1a1a1a;border:3px solid #444;border-radius:14px;padding:8px;text-align:center}
+  .foto-item img{width:100%;height:170px;object-fit:cover;border-radius:10px;display:block}
+  .foto-item .foto-remover{width:100%;font-size:1.05rem}
+  .foto-contador{font-size:1.1rem;font-weight:bold;color:#ffc400;margin:0 0 12px}
+  .cpf-aviso{display:none;font-size:1.1rem;font-weight:bold;border-radius:12px;padding:12px 14px;margin-top:10px;line-height:1.4}
+  .cpf-aviso.ok{display:block;background:#103a18;color:#c8e6c9;border:3px solid #2e7d32}
+  .cpf-aviso.novo{display:block;background:#3a2f00;color:#ffe082;border:3px solid #ffc400}
+  .cpf-aviso.erro{display:block;background:#4a1010;color:#ffcdd2;border:3px solid #c62828}
+  .seletor{position:relative}
+  .sugestoes{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;
+    background:#1c1c1c;border:3px solid #ffc400;border-radius:14px;max-height:340px;overflow-y:auto;
+    box-shadow:0 14px 34px rgba(0,0,0,.8)}
+  .sugestoes.aberta{display:block}
+  .sugestao{display:block;width:100%;min-height:60px;text-align:left;font-size:1.15rem;font-weight:bold;
+    background:#1c1c1c;color:#fff;border:none;border-bottom:2px solid #333;padding:14px 16px}
+  .sugestao:last-child{border-bottom:none}
+  .sugestao:active{background:#333}
+  .sugestao.adicionar{background:#ffc400;color:#000}
+  .sugestao .de-marca{display:block;font-size:.95rem;font-weight:normal;color:#bbb}
+  .sugestao.adicionar .de-marca{color:#333}
   .busca{margin-bottom:14px}
   .filtros{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 18px}
   .filtro{min-height:54px;font-size:1.05rem;font-weight:bold;border-radius:999px;padding:10px 20px;
@@ -162,26 +183,36 @@
     <button class="voltar" data-voltar="tela-inicio">⬅ Voltar</button>
     <h2>Nova ordem de serviço</h2>
     <div class="msg" id="nova-msg"></div>
+    <label for="n-cpf">CPF do cliente (se tiver, puxa o cadastro)</label>
+    <input type="text" id="n-cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14">
+    <div class="cpf-aviso" id="n-cpf-aviso"></div>
     <label for="n-cliente">Nome do cliente *</label>
     <input type="text" id="n-cliente" autocomplete="name">
     <label for="n-telefone">Telefone do cliente</label>
     <input type="tel" id="n-telefone" autocomplete="tel" placeholder="(00) 00000-0000">
     <label>O que é o aparelho?</label>
     <div class="escolhas" id="n-tipos"></div>
-    <label for="n-marca">Marca</label>
-    <input type="text" id="n-marca" placeholder="Ex.: Samsung, LG, Philco…">
-    <label for="n-modelo">Modelo</label>
-    <input type="text" id="n-modelo">
+    <label for="n-marca">Marca (toque e escolha, ou escreva)</label>
+    <div class="seletor"><input type="text" id="n-marca" autocomplete="off" placeholder="Ex.: Samsung, LG, Philco…"><div class="sugestoes" id="n-marca-lista"></div></div>
+    <label for="n-modelo">Modelo (toque e escolha, ou escreva)</label>
+    <div class="seletor"><input type="text" id="n-modelo" autocomplete="off"><div class="sugestoes" id="n-modelo-lista"></div></div>
     <label for="n-serie">Número de série</label>
     <input type="text" id="n-serie">
     <label for="n-defeito">Defeito / detalhes *</label>
     <textarea id="n-defeito" placeholder="Descreva o problema que o cliente relatou…"></textarea>
-    <label>Foto do aparelho na entrada</label>
-    <div class="foto-box" id="n-foto-box">
-      <img id="n-foto-previa" alt="Foto de entrada" style="display:none">
-      <button type="button" class="foto-btn" id="n-foto-btn">📷 Tirar / escolher foto</button>
-      <button type="button" class="foto-remover" id="n-foto-remover" style="display:none">Remover foto</button>
-      <input type="file" id="n-foto-input" accept="image/*" capture="environment" hidden>
+    <label>Fotos do aparelho na entrada (até 4)</label>
+    <div class="foto-box">
+      <p class="foto-contador" id="n-fotos-entrada-contador">0 de 4 fotos</p>
+      <div class="foto-grade" id="n-fotos-entrada-grade"></div>
+      <button type="button" class="foto-btn" id="n-fotos-entrada-btn">📷 Tirar / escolher fotos</button>
+      <input type="file" id="n-fotos-entrada-input" accept="image/*" capture="environment" multiple hidden>
+    </div>
+    <label>Fotos depois do serviço pronto (até 4, se já tiver)</label>
+    <div class="foto-box">
+      <p class="foto-contador" id="n-fotos-saida-contador">0 de 4 fotos</p>
+      <div class="foto-grade" id="n-fotos-saida-grade"></div>
+      <button type="button" class="foto-btn" id="n-fotos-saida-btn">📷 Tirar / escolher fotos</button>
+      <input type="file" id="n-fotos-saida-input" accept="image/*" capture="environment" multiple hidden>
     </div>
     <label for="n-valor">Valor combinado (R$, se já souber)</label>
     <input type="text" id="n-valor" inputmode="decimal" placeholder="Ex.: 250,00">
@@ -193,6 +224,7 @@
     <p class="centro" style="font-size:1.4rem;font-weight:bold;margin-top:24px">✅ Ordem de serviço salva!</p>
     <p class="centro" style="color:#ccc;margin:0">Número da OS</p>
     <div class="grande-num" id="salva-numero">—</div>
+    <div class="msg" id="salva-aviso"></div>
     <button class="btn" id="salva-imprimir" style="min-height:84px">🖨 Imprimir OS (2 vias)</button>
     <button class="btn sec" id="salva-outra">Nova ordem de serviço</button>
     <button class="btn sec" data-voltar="tela-inicio">Voltar ao início</button>
@@ -202,7 +234,7 @@
   <section id="tela-lista-os" class="tela">
     <button class="voltar" data-voltar="tela-inicio">⬅ Voltar</button>
     <h2>Ordens de serviço</h2>
-    <input type="text" class="busca" id="os-busca" placeholder="🔎 Buscar cliente, nº da OS, modelo ou série">
+    <input type="text" class="busca" id="os-busca" placeholder="🔎 Buscar cliente, CPF, nº da OS, modelo ou série">
     <div class="filtros" id="os-filtros"></div>
     <div class="msg" id="lista-msg"></div>
     <div id="os-lista"></div>
@@ -215,16 +247,19 @@
     <div class="msg" id="d-msg"></div>
     <label>Situação do aparelho</label>
     <div class="escolhas" id="d-status"></div>
+    <label for="d-cpf">CPF do cliente</label>
+    <input type="text" id="d-cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14">
+    <div class="cpf-aviso" id="d-cpf-aviso"></div>
     <label for="d-cliente">Nome do cliente *</label>
     <input type="text" id="d-cliente">
     <label for="d-telefone">Telefone do cliente</label>
     <input type="tel" id="d-telefone">
     <label>Tipo de aparelho</label>
     <div class="escolhas" id="d-tipos"></div>
-    <label for="d-marca">Marca</label>
-    <input type="text" id="d-marca">
-    <label for="d-modelo">Modelo</label>
-    <input type="text" id="d-modelo">
+    <label for="d-marca">Marca (toque e escolha, ou escreva)</label>
+    <div class="seletor"><input type="text" id="d-marca" autocomplete="off"><div class="sugestoes" id="d-marca-lista"></div></div>
+    <label for="d-modelo">Modelo (toque e escolha, ou escreva)</label>
+    <div class="seletor"><input type="text" id="d-modelo" autocomplete="off"><div class="sugestoes" id="d-modelo-lista"></div></div>
     <label for="d-serie">Número de série</label>
     <input type="text" id="d-serie">
     <label for="d-defeito">Defeito / detalhes *</label>
@@ -233,19 +268,19 @@
     <textarea id="d-servico" placeholder="O que foi consertado / trocado…"></textarea>
     <label for="d-valor">Valor (R$)</label>
     <input type="text" id="d-valor" inputmode="decimal" placeholder="Ex.: 250,00">
-    <label>Foto na entrada</label>
+    <label>Fotos na entrada (até 4)</label>
     <div class="foto-box">
-      <img id="d-foto-entrada-previa" alt="Foto de entrada" style="display:none">
-      <button type="button" class="foto-btn" id="d-foto-entrada-btn">📷 Tirar / trocar foto de entrada</button>
-      <button type="button" class="foto-remover" id="d-foto-entrada-remover" style="display:none">Remover foto</button>
-      <input type="file" id="d-foto-entrada-input" accept="image/*" capture="environment" hidden>
+      <p class="foto-contador" id="d-fotos-entrada-contador">0 de 4 fotos</p>
+      <div class="foto-grade" id="d-fotos-entrada-grade"></div>
+      <button type="button" class="foto-btn" id="d-fotos-entrada-btn">📷 Tirar / escolher fotos de entrada</button>
+      <input type="file" id="d-fotos-entrada-input" accept="image/*" capture="environment" multiple hidden>
     </div>
-    <label>Foto depois do serviço pronto</label>
+    <label>Fotos depois do serviço pronto (até 4)</label>
     <div class="foto-box">
-      <img id="d-foto-saida-previa" alt="Foto após o serviço" style="display:none">
-      <button type="button" class="foto-btn" id="d-foto-saida-btn">📷 Tirar / trocar foto do serviço pronto</button>
-      <button type="button" class="foto-remover" id="d-foto-saida-remover" style="display:none">Remover foto</button>
-      <input type="file" id="d-foto-saida-input" accept="image/*" capture="environment" hidden>
+      <p class="foto-contador" id="d-fotos-saida-contador">0 de 4 fotos</p>
+      <div class="foto-grade" id="d-fotos-saida-grade"></div>
+      <button type="button" class="foto-btn" id="d-fotos-saida-btn">📷 Tirar / escolher fotos do serviço pronto</button>
+      <input type="file" id="d-fotos-saida-input" accept="image/*" capture="environment" multiple hidden>
     </div>
     <p id="d-datas" style="color:#ccc;line-height:1.6"></p>
     <button class="btn" id="d-salvar" style="min-height:84px">Salvar alterações</button>
@@ -258,7 +293,7 @@
     <button class="voltar" data-voltar="tela-inicio">⬅ Voltar</button>
     <h2>Estoque</h2>
     <button class="btn" id="estoque-novo">➕ Cadastrar placa / componente</button>
-    <input type="text" class="busca" id="estoque-busca" placeholder="🔎 Buscar nome, modelo ou série">
+    <input type="text" class="busca" id="estoque-busca" placeholder="🔎 Buscar nome, marca, modelo ou série">
     <div class="msg" id="estoque-msg"></div>
     <div id="estoque-lista"></div>
   </section>
@@ -272,8 +307,10 @@
     <div class="escolhas tres" id="i-tipos"></div>
     <label for="i-nome">Nome / descrição *</label>
     <input type="text" id="i-nome" placeholder="Ex.: Placa principal, Capacitor 1000µF…">
-    <label for="i-modelo">Modelo (serve para qual aparelho)</label>
-    <input type="text" id="i-modelo">
+    <label for="i-marca">Marca (toque e escolha, ou escreva)</label>
+    <div class="seletor"><input type="text" id="i-marca" autocomplete="off" placeholder="Ex.: Samsung, LG, Philco…"><div class="sugestoes" id="i-marca-lista"></div></div>
+    <label for="i-modelo">Modelo — serve para qual aparelho (toque e escolha, ou escreva)</label>
+    <div class="seletor"><input type="text" id="i-modelo" autocomplete="off"><div class="sugestoes" id="i-modelo-lista"></div></div>
     <label for="i-serie">Número de série / código</label>
     <input type="text" id="i-serie">
     <label>Quantidade em estoque</label>
@@ -343,9 +380,16 @@
   var FILTROS = ["Todos","Recebido","Em conserto","Pronto","Entregue"];
   var TIPOS_ESTOQUE = ["Placa","Componente","Outro"];
 
+  var MARCAS_INICIAIS = ["Samsung","LG","TCL","Philips","AOC","Sony","Panasonic","Semp","Philco",
+    "Toshiba","Electrolux","Brastemp","Consul","Midea","Fischer","Xiaomi","Foston","Multilaser",
+    "Mondial","Britânia"];
+  var MAX_FOTOS = 4;
   var ordens = [], itens = [];
+  var marcasSalvas = [], modelosSalvos = []; /* modelosSalvos: [{modelo, marca}] */
   var osAtual = null, itemAtual = null;
-  var novaFoto = null, dFotoEntrada = null, dFotoSaida = null;
+  /* foto: {url (prévia), blob (nova, p/ enviar), path (já no Storage), legado (data URL antiga)} */
+  var nFotosEntrada = [], nFotosSaida = [], dFotosEntrada = [], dFotosSaida = [];
+  var dFotosRemovidas = []; /* paths a apagar do Storage ao salvar o detalhe */
   var nTipo = "Televisor", dTipo = "Televisor", dStatus = "Recebido", iTipo = "Placa", iQtd = 1;
   var filtroStatus = "Todos", voltarImprimir = "tela-inicio";
   var confirmarAcao = null;
@@ -399,7 +443,7 @@
     });
   }
 
-  /* ---------- foto: comprimir para no máximo 1200px, JPEG 0.75 ---------- */
+  /* ---------- fotos: comprimir (máx. 1200px, JPEG 0.75) e guardar no Storage ---------- */
   function comprimirFoto(arquivo, pronto){
     var url = URL.createObjectURL(arquivo);
     var img = new Image();
@@ -410,38 +454,259 @@
       canvas.height = Math.round(img.height * escala);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
-      pronto(canvas.toDataURL("image/jpeg", 0.75));
+      if(canvas.toBlob){
+        canvas.toBlob(function(blob){ pronto(blob || null); }, "image/jpeg", 0.75);
+      } else pronto(null);
     };
     img.onerror = function(){ URL.revokeObjectURL(url); pronto(null); };
     img.src = url;
   }
-  function ligarFoto(btnId, inputId, previaId, removerId, aoMudar){
-    $(btnId).addEventListener("click", function(){ $(inputId).click(); });
-    $(inputId).addEventListener("change", function(){
-      var arq = this.files && this.files[0];
+  function erroFoto(texto){
+    var m = document.querySelector(".tela.ativa .msg");
+    if(m){ m.textContent = texto; m.className = "msg erro"; m.scrollIntoView({behavior:"smooth", block:"center"}); }
+  }
+  /* Grade de até 4 fotos com prévia, contador e remover em cada uma */
+  function desenharFotos(prefixo, lista, aoRemover){
+    var grade = $(prefixo + "-grade"); grade.innerHTML = "";
+    lista.forEach(function(foto, idx){
+      var item = document.createElement("div"); item.className = "foto-item";
+      var img = document.createElement("img");
+      img.alt = "Foto " + (idx + 1);
+      if(foto.url) img.src = foto.url;
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "foto-remover"; btn.textContent = "🗑 Remover esta foto";
+      btn.addEventListener("click", function(){ aoRemover(idx); });
+      item.appendChild(img); item.appendChild(btn);
+      grade.appendChild(item);
+    });
+    $(prefixo + "-contador").textContent = lista.length + " de " + MAX_FOTOS + " fotos";
+    $(prefixo + "-btn").style.display = lista.length >= MAX_FOTOS ? "none" : "block";
+  }
+  function ligarFotos(prefixo, pegarLista, redesenhar){
+    $(prefixo + "-btn").addEventListener("click", function(){ $(prefixo + "-input").click(); });
+    $(prefixo + "-input").addEventListener("change", function(){
+      var arquivos = Array.prototype.slice.call(this.files || []);
       this.value = "";
-      if(!arq) return;
-      comprimirFoto(arq, function(dataUrl){
-        if(!dataUrl){ erroFoto(); return; }
-        aoMudar(dataUrl);
-        atualizarPrevia(previaId, removerId, dataUrl);
+      if(!arquivos.length) return;
+      var lista = pegarLista();
+      var espaco = MAX_FOTOS - lista.length;
+      if(arquivos.length > espaco){
+        erroFoto("Só cabem " + MAX_FOTOS + " fotos aqui. Vou pegar as " + espaco + " primeiras.");
+        arquivos = arquivos.slice(0, espaco);
+      }
+      var pendentes = arquivos.length;
+      arquivos.forEach(function(arq){
+        comprimirFoto(arq, function(blob){
+          pendentes--;
+          if(blob) lista.push({ blob: blob, url: URL.createObjectURL(blob) });
+          else erroFoto("Não consegui ler uma das fotos. Tente outra.");
+          if(pendentes === 0) redesenhar();
+        });
       });
     });
-    $(removerId).addEventListener("click", function(){
-      aoMudar(null);
-      atualizarPrevia(previaId, removerId, null);
-    });
   }
-  function erroFoto(){
-    var m = document.querySelector(".tela.ativa .msg");
-    if(m){ m.textContent = "Não consegui ler essa foto. Tente outra."; m.className = "msg erro"; }
+  function novoCaminhoFoto(){
+    var id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : (Date.now() + "-" + Math.random().toString(36).slice(2, 12));
+    return "os/" + id + ".jpg";
   }
-  function atualizarPrevia(previaId, removerId, dataUrl){
-    var img = $(previaId);
-    if(dataUrl){ img.src = dataUrl; img.style.display = "block"; $(removerId).style.display = "inline-block"; }
-    else { img.removeAttribute("src"); img.style.display = "none"; $(removerId).style.display = "none"; }
+  /* Envia as fotos novas; devolve {paths, falhas:[números]} sem perder as que deram certo */
+  async function enviarFotos(lista){
+    var paths = [], falhas = [];
+    for(var i = 0; i < lista.length; i++){
+      var foto = lista[i];
+      if(foto.path){ paths.push(foto.path); continue; }
+      if(!foto.blob) continue;
+      var caminho = novoCaminhoFoto();
+      try{
+        var r = await comTempoLimite(
+          sb.storage.from("fotos-os").upload(caminho, foto.blob, { contentType: "image/jpeg" }), 60000);
+        if(r.error) throw r.error;
+        foto.path = caminho;
+        paths.push(caminho);
+      }catch(e){ falhas.push(i + 1); }
+    }
+    return { paths: paths, falhas: falhas };
+  }
+  async function assinarFotos(paths){
+    var urls = {};
+    if(!paths || !paths.length) return urls;
+    try{
+      var r = await comTempoLimite(sb.storage.from("fotos-os").createSignedUrls(paths, 3600), 20000);
+      (r.data || []).forEach(function(item){
+        if(item && item.path && item.signedUrl) urls[item.path] = item.signedUrl;
+      });
+    }catch(e){ /* sem prévia, mas a OS abre igual */ }
+    return urls;
   }
 
+  /* ---------- CPF do cliente ---------- */
+  function soDigitos(s){ return String(s || "").replace(/\D/g, ""); }
+  function formatarCpf(digitos){
+    digitos = soDigitos(digitos).slice(0, 11);
+    if(digitos.length > 9) return digitos.slice(0,3) + "." + digitos.slice(3,6) + "." + digitos.slice(6,9) + "-" + digitos.slice(9);
+    if(digitos.length > 6) return digitos.slice(0,3) + "." + digitos.slice(3,6) + "." + digitos.slice(6);
+    if(digitos.length > 3) return digitos.slice(0,3) + "." + digitos.slice(3);
+    return digitos;
+  }
+  function cpfValido(digitos){
+    if(digitos.length !== 11) return false;
+    if(/^(\d)\1{10}$/.test(digitos)) return false;
+    for(var t = 9; t < 11; t++){
+      var soma = 0;
+      for(var i = 0; i < t; i++) soma += Number(digitos[i]) * (t + 1 - i);
+      var resto = (soma * 10) % 11;
+      if(resto === 10) resto = 0;
+      if(resto !== Number(digitos[t])) return false;
+    }
+    return true;
+  }
+  function avisoCpf(prefixo, texto, tipo){
+    var el = $(prefixo + "-cpf-aviso");
+    el.textContent = texto || "";
+    el.className = "cpf-aviso" + (texto ? " " + tipo : "");
+  }
+  /* Ao completar 11 dígitos, procura o cliente e puxa nome/telefone */
+  function ligarCpf(prefixo){
+    var input = $(prefixo + "-cpf"), ultimoBuscado = "";
+    input.addEventListener("input", function(){
+      var digitos = soDigitos(input.value).slice(0, 11);
+      input.value = formatarCpf(digitos);
+      if(digitos.length < 11){ ultimoBuscado = ""; avisoCpf(prefixo, "", ""); return; }
+      if(digitos === ultimoBuscado) return;
+      ultimoBuscado = digitos;
+      if(!cpfValido(digitos)){
+        avisoCpf(prefixo, "⚠ Esse CPF não parece certo. Confira os números — ou apague o CPF para salvar sem ele.", "erro");
+        return;
+      }
+      avisoCpf(prefixo, "Procurando o cliente…", "novo");
+      sb.from("clientes").select("nome,telefone").eq("cpf", digitos).maybeSingle()
+        .then(function(r){
+          if(soDigitos(input.value) !== digitos) return;
+          if(r.error){ avisoCpf(prefixo, "Não consegui procurar o cliente agora. Pode preencher o nome e o telefone na mão.", "novo"); return; }
+          if(r.data){
+            if(r.data.nome) $(prefixo + "-cliente").value = r.data.nome;
+            if(r.data.telefone) $(prefixo + "-telefone").value = r.data.telefone;
+            avisoCpf(prefixo, "✅ Cliente já cadastrado — dados puxados.", "ok");
+          } else {
+            avisoCpf(prefixo, "Cliente novo — vai ficar cadastrado para a próxima vez.", "novo");
+          }
+        }, function(){
+          if(soDigitos(input.value) === digitos)
+            avisoCpf(prefixo, "Não consegui procurar o cliente agora. Pode preencher o nome e o telefone na mão.", "novo");
+        });
+    });
+  }
+  /* Valida o CPF do formulário; devolve os dígitos ("" se vazio) ou null se inválido */
+  function lerCpf(prefixo){
+    var digitos = soDigitos($(prefixo + "-cpf").value);
+    if(!digitos) return "";
+    if(!cpfValido(digitos)){
+      avisoCpf(prefixo, "⚠ Esse CPF não parece certo. Confira os números — ou apague o CPF para salvar sem ele.", "erro");
+      $(prefixo + "-cpf").focus();
+      return null;
+    }
+    return digitos;
+  }
+  async function salvarCliente(cpf, nome, telefone){
+    if(!cpf) return;
+    var r = await comTempoLimite(sb.from("clientes").upsert(
+      { cpf: cpf, nome: nome, telefone: telefone || null }, { onConflict: "cpf" }), 20000);
+    if(r.error) throw r.error;
+  }
+
+  /* ---------- seletor de marca / modelo (escreve, filtra, adiciona novo) ---------- */
+  function semAcento(s){
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+  function listaMarcas(){
+    var vistas = {}, lista = [];
+    MARCAS_INICIAIS.concat(marcasSalvas).forEach(function(m){
+      var chave = semAcento(m);
+      if(m && !vistas[chave]){ vistas[chave] = true; lista.push(m); }
+    });
+    return lista.sort(function(a, b){ return a.localeCompare(b, "pt-BR"); });
+  }
+  function listaModelos(marcaAtual){
+    var vistas = {}, daMarca = [], outros = [];
+    modelosSalvos.forEach(function(item){
+      var chave = semAcento(item.modelo);
+      if(!item.modelo || vistas[chave]) return;
+      vistas[chave] = true;
+      if(marcaAtual && semAcento(item.marca) === semAcento(marcaAtual)) daMarca.push(item);
+      else outros.push(item);
+    });
+    var ordena = function(a, b){ return a.modelo.localeCompare(b.modelo, "pt-BR"); };
+    return daMarca.sort(ordena).concat(outros.sort(ordena));
+  }
+  function lembrarMarcaModelo(marca, modelo){
+    if(marca && !marcasSalvas.some(function(m){ return semAcento(m) === semAcento(marca); }))
+      marcasSalvas.push(marca);
+    if(modelo && !modelosSalvos.some(function(i){ return semAcento(i.modelo) === semAcento(modelo); }))
+      modelosSalvos.push({ modelo: modelo, marca: marca || "" });
+  }
+  async function carregarSugestoes(){
+    try{
+      var r1 = await sb.from("estoque_itens").select("marca,modelo");
+      var r2 = await sb.from("ordens_servico").select("marca,modelo");
+      (r1.data || []).concat(r2.data || []).forEach(function(linha){
+        lembrarMarcaModelo(linha.marca, linha.modelo);
+      });
+    }catch(e){ /* sugestões são ajuda; sem elas o campo continua aceitando texto */ }
+  }
+  /* tipo: "marca" ou "modelo"; marcaInputId só para modelo (prioriza os da marca) */
+  function ligarSeletor(inputId, tipo, marcaInputId){
+    var input = $(inputId), lista = $(inputId + "-lista"), fecharTimer = null;
+    function fechar(){ lista.classList.remove("aberta"); }
+    function abrir(){
+      var texto = input.value.trim(), filtro = semAcento(texto);
+      lista.innerHTML = "";
+      var opcoes = [];
+      if(tipo === "marca"){
+        listaMarcas().forEach(function(m){ opcoes.push({ valor: m, detalhe: "" }); });
+      } else {
+        var marcaAtual = marcaInputId ? $(marcaInputId).value.trim() : "";
+        listaModelos(marcaAtual).forEach(function(item){
+          opcoes.push({ valor: item.modelo,
+            detalhe: item.marca ? "Marca: " + item.marca : "" });
+        });
+      }
+      var filtradas = opcoes.filter(function(op){
+        return !filtro || semAcento(op.valor).indexOf(filtro) !== -1;
+      });
+      filtradas.forEach(function(op){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "sugestao";
+        b.innerHTML = esc(op.valor) +
+          (op.detalhe ? '<span class="de-marca">' + esc(op.detalhe) + "</span>" : "");
+        b.addEventListener("click", function(){ input.value = op.valor; fechar(); });
+        lista.appendChild(b);
+      });
+      var jaExiste = opcoes.some(function(op){ return semAcento(op.valor) === filtro; });
+      if(texto && !jaExiste){
+        var add = document.createElement("button");
+        add.type = "button"; add.className = "sugestao adicionar";
+        add.innerHTML = "➕ Adicionar " + (tipo === "marca" ? "nova marca" : "novo modelo") +
+          ': “' + esc(texto) + '”' +
+          '<span class="de-marca">Fica salvo para aparecer nas próximas vezes</span>';
+        add.addEventListener("click", function(){ input.value = texto; fechar(); });
+        lista.appendChild(add);
+      }
+      if(!lista.children.length){
+        var vazio = document.createElement("button");
+        vazio.type = "button"; vazio.className = "sugestao";
+        vazio.textContent = tipo === "marca"
+          ? "Nenhuma marca com esse nome. Escreva o nome todo para adicionar."
+          : "Nenhum modelo salvo ainda. Escreva o modelo para adicionar.";
+        vazio.addEventListener("click", fechar);
+        lista.appendChild(vazio);
+      }
+      lista.classList.add("aberta");
+    }
+    input.addEventListener("focus", function(){ clearTimeout(fecharTimer); abrir(); });
+    input.addEventListener("input", abrir);
+    input.addEventListener("blur", function(){ fecharTimer = setTimeout(fechar, 250); });
+  }
   /* ---------- confirmação na própria tela ---------- */
   function confirmar(texto, acao){
     $("modal-texto").textContent = texto;
@@ -487,7 +752,7 @@
     return "Não consegui entrar agora. Confira a internet e tente de novo." +
       (m ? " (Detalhe: " + m + ")" : "");
   }
-  function entrarNoApp(){ mostrar("tela-inicio"); }
+  function entrarNoApp(){ mostrar("tela-inicio"); carregarSugestoes(); }
   async function iniciar(){
     try{
       var sessao = await comTempoLimite(sb.auth.getSession(), 10000);
@@ -556,38 +821,69 @@
 
   /* ---------- nova OS ---------- */
   function limparNovaOS(){
-    ["n-cliente","n-telefone","n-marca","n-modelo","n-serie","n-defeito","n-valor"]
+    ["n-cpf","n-cliente","n-telefone","n-marca","n-modelo","n-serie","n-defeito","n-valor"]
       .forEach(function(id){ $(id).value = ""; });
-    nTipo = "Televisor"; novaFoto = null;
+    avisoCpf("n", "", "");
+    nTipo = "Televisor"; nFotosEntrada = []; nFotosSaida = [];
     montarEscolhas("n-tipos", TIPOS_APARELHO, nTipo, function(v){ nTipo = v; });
-    atualizarPrevia("n-foto-previa","n-foto-remover",null);
+    redesenharFotosNova();
     msg("nova-msg","");
   }
-  ligarFoto("n-foto-btn","n-foto-input","n-foto-previa","n-foto-remover",
-    function(v){ novaFoto = v; });
 
   $("n-salvar").addEventListener("click", async function(){
     var cliente = $("n-cliente").value.trim();
     var defeito = $("n-defeito").value.trim();
+    var cpf = lerCpf("n");
+    if(cpf === null){ msg("nova-msg","O CPF está errado. Confira os números — ou apague o CPF para salvar sem ele."); return; }
     if(!cliente){ msg("nova-msg","Falta o nome do cliente."); $("n-cliente").focus(); return; }
     if(!defeito){ msg("nova-msg","Falta descrever o defeito / detalhes."); $("n-defeito").focus(); return; }
+    var telefone = $("n-telefone").value.trim() || null;
+    var marca = $("n-marca").value.trim() || null;
+    var modelo = $("n-modelo").value.trim() || null;
     this.disabled = true; this.textContent = "Salvando…";
     try{
-      var r = await sb.from("ordens_servico").insert({
+      await salvarCliente(cpf, cliente, telefone);
+      var r = await comTempoLimite(sb.from("ordens_servico").insert({
+        cliente_cpf: cpf || null,
         cliente_nome: cliente,
-        cliente_telefone: $("n-telefone").value.trim() || null,
+        cliente_telefone: telefone,
         tipo_aparelho: nTipo,
-        marca: $("n-marca").value.trim() || null,
-        modelo: $("n-modelo").value.trim() || null,
+        marca: marca,
+        modelo: modelo,
         numero_serie: $("n-serie").value.trim() || null,
         defeito: defeito,
-        foto_entrada: novaFoto,
+        fotos_entrada: [],
+        fotos_saida: [],
         valor: lerValor($("n-valor").value),
         status: "Recebido"
-      }).select().single();
+      }).select().single(), 30000);
       if(r.error) throw r.error;
       osAtual = r.data;
-      $("salva-numero").textContent = "Nº " + r.data.numero;
+      lembrarMarcaModelo(marca, modelo);
+      /* Fotos vão para o Storage; a OS já está salva mesmo se alguma falhar */
+      var falhas = [];
+      if(nFotosEntrada.length || nFotosSaida.length){
+        this.textContent = "Enviando as fotos…";
+        var envioEntrada = await enviarFotos(nFotosEntrada);
+        var envioSaida = await enviarFotos(nFotosSaida);
+        envioEntrada.falhas.forEach(function(n){ falhas.push("foto " + n + " da entrada"); });
+        envioSaida.falhas.forEach(function(n){ falhas.push("foto " + n + " do serviço pronto"); });
+        var r2 = await comTempoLimite(sb.from("ordens_servico").update({
+          fotos_entrada: envioEntrada.paths,
+          fotos_saida: envioSaida.paths
+        }).eq("id", osAtual.id).select().single(), 30000);
+        if(r2.error) falhas.push("o registro das fotos na OS");
+        else osAtual = r2.data;
+        if(nFotosEntrada.length && nFotosEntrada[0].path)
+          osAtual._fotoEntradaUrl = nFotosEntrada[0].url;
+      }
+      $("salva-numero").textContent = "Nº " + osAtual.numero;
+      var aviso = $("salva-aviso");
+      if(falhas.length){
+        aviso.textContent = "⚠ A OS foi salva, mas não consegui enviar: " + falhas.join(", ") +
+          ". Confira a internet e adicione essa foto de novo abrindo a OS na lista.";
+        aviso.className = "msg erro";
+      } else { aviso.textContent = ""; aviso.className = "msg"; }
       mostrar("tela-os-salva");
     }catch(e){
       msg("nova-msg","Não consegui salvar. Confira a internet e tente de novo.");
@@ -617,6 +913,7 @@
     if(r.error){ msg("lista-msg","Não consegui carregar. Confira a internet."); $("os-lista").innerHTML=""; return; }
     msg("lista-msg","");
     ordens = r.data || [];
+    ordens.forEach(function(o){ lembrarMarcaModelo(o.marca, o.modelo); });
     desenharOrdens();
   }
   function desenharOrdens(){
@@ -624,9 +921,12 @@
     var lista = ordens.filter(function(o){
       if(filtroStatus !== "Todos" && o.status !== filtroStatus) return false;
       if(!busca) return true;
-      var texto = [o.numero, o.cliente_nome, o.modelo, o.numero_serie, o.marca, o.tipo_aparelho]
+      var texto = [o.numero, o.cliente_nome, o.modelo, o.numero_serie, o.marca, o.tipo_aparelho,
+                   o.cliente_cpf || "", formatarCpf(o.cliente_cpf || "")]
         .join(" ").toLowerCase();
-      return texto.indexOf(busca) !== -1;
+      if(texto.indexOf(busca) !== -1) return true;
+      var buscaDigitos = soDigitos(busca);
+      return buscaDigitos.length >= 3 && soDigitos(o.cliente_cpf).indexOf(buscaDigitos) !== -1;
     });
     var box = $("os-lista"); box.innerHTML = "";
     if(!lista.length){
@@ -652,13 +952,23 @@
   $("os-busca").addEventListener("input", desenharOrdens);
 
   /* ---------- detalhe da OS ---------- */
-  function abrirDetalhe(o){
+  function fotosSalvas(paths, legado){
+    var lista = (Array.isArray(paths) ? paths : []).map(function(path){
+      return { path: path, url: "" };
+    });
+    if(legado) lista.unshift({ legado: legado, url: legado });
+    return lista.slice(0, MAX_FOTOS);
+  }
+  async function abrirDetalhe(o){
     osAtual = o;
     dTipo = o.tipo_aparelho || "Outro";
     dStatus = o.status || "Recebido";
-    dFotoEntrada = o.foto_entrada || null;
-    dFotoSaida = o.foto_saida || null;
+    dFotosRemovidas = [];
+    dFotosEntrada = fotosSalvas(o.fotos_entrada, o.foto_entrada);
+    dFotosSaida = fotosSalvas(o.fotos_saida, o.foto_saida);
     $("d-titulo").textContent = "OS Nº " + o.numero;
+    $("d-cpf").value = o.cliente_cpf ? formatarCpf(o.cliente_cpf) : "";
+    avisoCpf("d", "", "");
     $("d-cliente").value = o.cliente_nome || "";
     $("d-telefone").value = o.cliente_telefone || "";
     $("d-marca").value = o.marca || "";
@@ -670,46 +980,85 @@
       ? "" : Number(o.valor).toFixed(2).replace(".",",");
     montarEscolhas("d-tipos", TIPOS_APARELHO, dTipo, function(v){ dTipo = v; });
     montarEscolhas("d-status", STATUS, dStatus, function(v){ dStatus = v; });
-    atualizarPrevia("d-foto-entrada-previa","d-foto-entrada-remover",dFotoEntrada);
-    atualizarPrevia("d-foto-saida-previa","d-foto-saida-remover",dFotoSaida);
+    redesenharFotosDetalhe();
     $("d-datas").innerHTML = "Entrada: <b style='color:#fff'>" + esc(fmtData(o.data_entrada || o.criado_em)) + "</b>" +
       (o.data_entrega ? "<br>Entregue em: <b style='color:#fff'>" + esc(fmtData(o.data_entrega)) + "</b>" : "");
     msg("d-msg","");
     mostrar("tela-detalhe-os");
+    /* Prévias das fotos guardadas no Storage (link temporário de 1 hora) */
+    var paths = dFotosEntrada.concat(dFotosSaida)
+      .map(function(f){ return f.path; }).filter(Boolean);
+    if(paths.length){
+      var urls = await assinarFotos(paths);
+      dFotosEntrada.concat(dFotosSaida).forEach(function(f){
+        if(f.path && urls[f.path]) f.url = urls[f.path];
+      });
+      if(dFotosEntrada.length && dFotosEntrada[0].url)
+        osAtual._fotoEntradaUrl = dFotosEntrada[0].url;
+      redesenharFotosDetalhe();
+    } else if(dFotosEntrada.length && dFotosEntrada[0].url){
+      osAtual._fotoEntradaUrl = dFotosEntrada[0].url;
+    }
   }
-  ligarFoto("d-foto-entrada-btn","d-foto-entrada-input","d-foto-entrada-previa","d-foto-entrada-remover",
-    function(v){ dFotoEntrada = v; });
-  ligarFoto("d-foto-saida-btn","d-foto-saida-input","d-foto-saida-previa","d-foto-saida-remover",
-    function(v){ dFotoSaida = v; });
 
   $("d-salvar").addEventListener("click", async function(){
     if(!osAtual) return;
     var cliente = $("d-cliente").value.trim(), defeito = $("d-defeito").value.trim();
+    var cpf = lerCpf("d");
+    if(cpf === null){ msg("d-msg","O CPF está errado. Confira os números — ou apague o CPF para salvar sem ele."); return; }
     if(!cliente){ msg("d-msg","Falta o nome do cliente."); return; }
     if(!defeito){ msg("d-msg","Falta descrever o defeito / detalhes."); return; }
+    var telefone = $("d-telefone").value.trim() || null;
+    var marca = $("d-marca").value.trim() || null;
+    var modelo = $("d-modelo").value.trim() || null;
     this.disabled = true; this.textContent = "Salvando…";
-    var dados = {
-      cliente_nome: cliente,
-      cliente_telefone: $("d-telefone").value.trim() || null,
-      tipo_aparelho: dTipo,
-      marca: $("d-marca").value.trim() || null,
-      modelo: $("d-modelo").value.trim() || null,
-      numero_serie: $("d-serie").value.trim() || null,
-      defeito: defeito,
-      servico_executado: $("d-servico").value.trim() || null,
-      valor: lerValor($("d-valor").value),
-      status: dStatus,
-      foto_entrada: dFotoEntrada,
-      foto_saida: dFotoSaida
-    };
-    if(dStatus === "Entregue" && !osAtual.data_entrega)
-      dados.data_entrega = new Date().toISOString();
-    if(dStatus !== "Entregue") dados.data_entrega = null;
     try{
-      var r = await sb.from("ordens_servico").update(dados).eq("id", osAtual.id).select().single();
+      await salvarCliente(cpf, cliente, telefone);
+      var envioEntrada = await enviarFotos(dFotosEntrada);
+      var envioSaida = await enviarFotos(dFotosSaida);
+      var falhas = [];
+      envioEntrada.falhas.forEach(function(n){ falhas.push("foto " + n + " da entrada"); });
+      envioSaida.falhas.forEach(function(n){ falhas.push("foto " + n + " do serviço pronto"); });
+      var legadoEntrada = dFotosEntrada.filter(function(f){ return f.legado; })[0];
+      var legadoSaida = dFotosSaida.filter(function(f){ return f.legado; })[0];
+      var dados = {
+        cliente_cpf: cpf || null,
+        cliente_nome: cliente,
+        cliente_telefone: telefone,
+        tipo_aparelho: dTipo,
+        marca: marca,
+        modelo: modelo,
+        numero_serie: $("d-serie").value.trim() || null,
+        defeito: defeito,
+        servico_executado: $("d-servico").value.trim() || null,
+        valor: lerValor($("d-valor").value),
+        status: dStatus,
+        fotos_entrada: envioEntrada.paths,
+        fotos_saida: envioSaida.paths,
+        foto_entrada: legadoEntrada ? legadoEntrada.legado : null,
+        foto_saida: legadoSaida ? legadoSaida.legado : null
+      };
+      if(dStatus === "Entregue" && !osAtual.data_entrega)
+        dados.data_entrega = new Date().toISOString();
+      if(dStatus !== "Entregue") dados.data_entrega = null;
+      var r = await comTempoLimite(
+        sb.from("ordens_servico").update(dados).eq("id", osAtual.id).select().single(), 30000);
       if(r.error) throw r.error;
+      var fotoUrl = osAtual._fotoEntradaUrl;
       osAtual = r.data;
-      msg("d-msg","✅ Alterações salvas!", "ok");
+      osAtual._fotoEntradaUrl = (dFotosEntrada.length && dFotosEntrada[0].url)
+        ? dFotosEntrada[0].url : fotoUrl;
+      lembrarMarcaModelo(marca, modelo);
+      if(dFotosRemovidas.length){
+        try{ await sb.storage.from("fotos-os").remove(dFotosRemovidas); }catch(e){}
+        dFotosRemovidas = [];
+      }
+      redesenharFotosDetalhe();
+      if(falhas.length)
+        msg("d-msg","⚠ Alterações salvas, mas não consegui enviar: " + falhas.join(", ") +
+          ". Confira a internet e toque em Salvar alterações de novo.");
+      else
+        msg("d-msg","✅ Alterações salvas!", "ok");
       $("d-datas").innerHTML = "Entrada: <b style='color:#fff'>" + esc(fmtData(osAtual.data_entrada || osAtual.criado_em)) + "</b>" +
         (osAtual.data_entrega ? "<br>Entregue em: <b style='color:#fff'>" + esc(fmtData(osAtual.data_entrega)) + "</b>" : "");
     }catch(e){
@@ -724,10 +1073,16 @@
   $("d-excluir").addEventListener("click", function(){
     if(!osAtual) return;
     confirmar("Excluir de verdade a OS Nº " + osAtual.numero + " de " + osAtual.cliente_nome +
-      "? Não tem como voltar atrás.", async function(){
+      ", com as fotos dela? Não tem como voltar atrás.", async function(){
+      var paths = (Array.isArray(osAtual.fotos_entrada) ? osAtual.fotos_entrada : [])
+        .concat(Array.isArray(osAtual.fotos_saida) ? osAtual.fotos_saida : [])
+        .concat(dFotosRemovidas);
       var r = await sb.from("ordens_servico").delete().eq("id", osAtual.id);
       if(r.error){ msg("d-msg","Não consegui excluir. Confira a internet."); return; }
-      osAtual = null;
+      if(paths.length){
+        try{ await sb.storage.from("fotos-os").remove(paths); }catch(e){}
+      }
+      osAtual = null; dFotosRemovidas = [];
       mostrar("tela-lista-os"); carregarOrdens();
     });
   });
@@ -739,13 +1094,14 @@
     if(r.error){ msg("estoque-msg","Não consegui carregar. Confira a internet."); $("estoque-lista").innerHTML=""; return; }
     msg("estoque-msg","");
     itens = r.data || [];
+    itens.forEach(function(i){ lembrarMarcaModelo(i.marca, i.modelo); });
     desenharEstoque();
   }
   function desenharEstoque(){
     var busca = $("estoque-busca").value.trim().toLowerCase();
     var lista = itens.filter(function(i){
       if(!busca) return true;
-      return [i.nome, i.modelo, i.numero_serie, i.tipo].join(" ").toLowerCase().indexOf(busca) !== -1;
+      return [i.nome, i.marca, i.modelo, i.numero_serie, i.tipo].join(" ").toLowerCase().indexOf(busca) !== -1;
     });
     var box = $("estoque-lista"); box.innerHTML = "";
     if(!lista.length){
@@ -762,7 +1118,7 @@
       if(i.quantidade <= 0) qtdHtml = '<div class="estoque-qtd acabou">⚠ Acabou (0 em estoque)</div>';
       else if(i.quantidade <= 2) qtdHtml = '<div class="estoque-qtd pouco">⚠ Pouco: só ' + i.quantidade + " em estoque</div>";
       else qtdHtml = '<div class="estoque-qtd tem">' + i.quantidade + " em estoque</div>";
-      var det = [i.tipo, i.modelo ? "Modelo: " + i.modelo : "", i.numero_serie ? "Série: " + i.numero_serie : "",
+      var det = [i.tipo, i.marca ? "Marca: " + i.marca : "", i.modelo ? "Modelo: " + i.modelo : "", i.numero_serie ? "Série: " + i.numero_serie : "",
                  i.localizacao ? "Guardado em: " + i.localizacao : "",
                  (i.preco !== null && i.preco !== undefined) ? fmtValor(i.preco) : ""]
                 .filter(Boolean).join(" • ");
@@ -780,6 +1136,7 @@
     iQtd = item ? (item.quantidade || 0) : 1;
     $("i-titulo").textContent = item ? "Editar item do estoque" : "Cadastrar no estoque";
     $("i-nome").value = item ? (item.nome || "") : "";
+    $("i-marca").value = item ? (item.marca || "") : "";
     $("i-modelo").value = item ? (item.modelo || "") : "";
     $("i-serie").value = item ? (item.numero_serie || "") : "";
     $("i-local").value = item ? (item.localizacao || "") : "";
@@ -801,6 +1158,7 @@
     this.disabled = true; this.textContent = "Salvando…";
     var dados = {
       tipo: iTipo, nome: nome,
+      marca: $("i-marca").value.trim() || null,
       modelo: $("i-modelo").value.trim() || null,
       numero_serie: $("i-serie").value.trim() || null,
       quantidade: iQtd,
@@ -813,6 +1171,7 @@
         ? await sb.from("estoque_itens").update(dados).eq("id", itemAtual.id)
         : await sb.from("estoque_itens").insert(dados);
       if(r.error) throw r.error;
+      lembrarMarcaModelo(dados.marca, dados.modelo);
       mostrar("tela-estoque"); carregarEstoque();
     }catch(e){
       msg("i-msg","Não consegui salvar. Confira a internet e tente de novo.");
@@ -836,6 +1195,7 @@
     var linhas = [
       ["Data de entrada", fmtData(o.data_entrada || o.criado_em)],
       ["Cliente", o.cliente_nome],
+      ["CPF", o.cliente_cpf ? formatarCpf(o.cliente_cpf) : ""],
       ["Telefone", o.cliente_telefone],
       ["Aparelho", [o.tipo_aparelho, o.marca, o.modelo].filter(Boolean).join(" — ")],
       ["Número de série", o.numero_serie],
@@ -846,9 +1206,14 @@
     var trs = linhas.map(function(l){
       return '<tr><td class="rot">' + esc(l[0]) + "</td><td>" + esc(l[1]) + "</td></tr>";
     }).join("");
+    var miniatura = (classe === "equipamento" && o._fotoEntradaUrl)
+      ? '<img src="' + esc(o._fotoEntradaUrl) + '" alt="Foto do aparelho na entrada" ' +
+        'style="width:110px;height:82px;object-fit:cover;border:2px solid #000;border-radius:8px;float:right;margin:0 0 8px 12px">'
+      : "";
     return '<div class="via ' + classe + '">' +
       '<div class="cab"><div class="empresa">MULT ELETRÔNICA</div>' +
       '<div class="via-nome">' + nomeVia + "</div></div>" +
+      miniatura +
       '<div class="os-num">OS Nº ' + esc(o.numero) + "</div>" +
       "<table>" + trs + "</table>" +
       '<div class="assinatura">Assinatura</div></div>';
@@ -864,6 +1229,37 @@
     if(voltarImprimir === "tela-lista-os") carregarOrdens();
   });
   $("imprimir-btn").addEventListener("click", function(){ window.print(); });
+
+  /* ---------- ligar CPF, seletores e grades de fotos ---------- */
+  function redesenharFotosNova(){
+    desenharFotos("n-fotos-entrada", nFotosEntrada, function(idx){
+      nFotosEntrada.splice(idx, 1); redesenharFotosNova();
+    });
+    desenharFotos("n-fotos-saida", nFotosSaida, function(idx){
+      nFotosSaida.splice(idx, 1); redesenharFotosNova();
+    });
+  }
+  function redesenharFotosDetalhe(){
+    desenharFotos("d-fotos-entrada", dFotosEntrada, function(idx){
+      var foto = dFotosEntrada.splice(idx, 1)[0];
+      if(foto && foto.path) dFotosRemovidas.push(foto.path);
+      redesenharFotosDetalhe();
+    });
+    desenharFotos("d-fotos-saida", dFotosSaida, function(idx){
+      var foto = dFotosSaida.splice(idx, 1)[0];
+      if(foto && foto.path) dFotosRemovidas.push(foto.path);
+      redesenharFotosDetalhe();
+    });
+  }
+  ligarCpf("n"); ligarCpf("d");
+  ligarSeletor("n-marca", "marca"); ligarSeletor("n-modelo", "modelo", "n-marca");
+  ligarSeletor("d-marca", "marca"); ligarSeletor("d-modelo", "modelo", "d-marca");
+  ligarSeletor("i-marca", "marca"); ligarSeletor("i-modelo", "modelo", "i-marca");
+  ligarFotos("n-fotos-entrada", function(){ return nFotosEntrada; }, redesenharFotosNova);
+  ligarFotos("n-fotos-saida", function(){ return nFotosSaida; }, redesenharFotosNova);
+  ligarFotos("d-fotos-entrada", function(){ return dFotosEntrada; }, redesenharFotosDetalhe);
+  ligarFotos("d-fotos-saida", function(){ return dFotosSaida; }, redesenharFotosDetalhe);
+  redesenharFotosNova(); redesenharFotosDetalhe();
 
   montarFiltros();
   iniciar();
