@@ -50,8 +50,33 @@
   .foto-remover{min-height:52px;font-size:1rem;font-weight:bold;background:none;color:#ff8a80;border:none;padding:10px 18px}
   .foto-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
   .foto-item{background:#1a1a1a;border:3px solid #444;border-radius:14px;padding:8px;text-align:center}
-  .foto-item img{width:100%;height:170px;object-fit:cover;border-radius:10px;display:block}
+  .foto-item img{width:100%;height:170px;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in}
   .foto-item .foto-remover{width:100%;font-size:1.05rem}
+  .foto-ver{width:100%;min-height:56px;font-size:1.1rem;font-weight:bold;background:#262626;color:#ffc400;
+    border:3px solid #ffc400;border-radius:12px;padding:10px;margin-top:8px}
+  #d-selo-wrap{margin:4px 0 6px}
+  #d-selo{font-size:1.2rem;padding:9px 22px;margin-top:0}
+  #d-status-msg{margin:12px 0 4px}
+  /* Visualizador de foto inteira (tela cheia) */
+  .visualizador{display:none;position:fixed;inset:0;background:#000;z-index:100;
+    flex-direction:column}
+  .visualizador.aberto{display:flex}
+  .vis-topo{display:flex;align-items:center;gap:12px;padding:14px 16px 8px}
+  .vis-contador{flex:1;font-size:1.2rem;font-weight:bold;color:#fff;line-height:1.35}
+  .vis-contador small{display:block;font-size:1rem;font-weight:normal;color:#ccc}
+  .vis-fechar{width:72px;height:72px;flex:0 0 72px;font-size:2.2rem;font-weight:bold;line-height:1;
+    background:#ffc400;color:#000;border:none;border-radius:16px}
+  .vis-palco{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    padding:8px;touch-action:none}
+  .vis-palco img{max-width:100%;max-height:100%;object-fit:contain;display:block;
+    transform-origin:center center;user-select:none;-webkit-user-drag:none}
+  .vis-carregando{font-size:1.3rem;color:#fff;text-align:center;padding:40px 16px}
+  .vis-rodape{display:flex;align-items:center;gap:12px;padding:10px 16px
+    max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .vis-nav{flex:1;min-height:72px;font-size:1.25rem;font-weight:bold;background:#262626;color:#fff;
+    border:3px solid #ffc400;border-radius:16px;padding:12px 8px}
+  .vis-nav:disabled{opacity:.35}
+  .vis-dica{text-align:center;color:#bbb;font-size:1rem;margin:0;padding:0 16px 12px}
   .foto-contador{font-size:1.1rem;font-weight:bold;color:#ffc400;margin:0 0 12px}
   .cpf-aviso{display:none;font-size:1.1rem;font-weight:bold;border-radius:12px;padding:12px 14px;margin-top:10px;line-height:1.4}
   .cpf-aviso.ok{display:block;background:#103a18;color:#c8e6c9;border:3px solid #2e7d32}
@@ -245,8 +270,10 @@
     <button class="voltar" data-voltar="tela-lista-os">⬅ Voltar</button>
     <h2 id="d-titulo">OS</h2>
     <div class="msg" id="d-msg"></div>
-    <label>Situação do aparelho</label>
+    <div id="d-selo-wrap"><span class="selo" id="d-selo"></span></div>
+    <label>Situação do aparelho (toque para mudar — salva sozinho)</label>
     <div class="escolhas" id="d-status"></div>
+    <div class="msg" id="d-status-msg"></div>
     <label for="d-cpf">CPF do cliente</label>
     <input type="text" id="d-cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14">
     <div class="cpf-aviso" id="d-cpf-aviso"></div>
@@ -344,6 +371,23 @@
 
 </div>
 
+<!-- VISUALIZADOR DE FOTO INTEIRA -->
+<div class="visualizador nao-imprimir" id="visualizador" role="dialog" aria-label="Foto inteira">
+  <div class="vis-topo">
+    <div class="vis-contador"><span id="vis-contador">Foto 1 de 1</span><small id="vis-rotulo"></small></div>
+    <button type="button" class="vis-fechar" id="vis-fechar" aria-label="Fechar foto">✕</button>
+  </div>
+  <div class="vis-palco" id="vis-palco">
+    <p class="vis-carregando" id="vis-carregando" style="display:none">Abrindo a foto…</p>
+    <img id="vis-img" alt="Foto do aparelho em tamanho inteiro">
+  </div>
+  <div class="vis-rodape">
+    <button type="button" class="vis-nav" id="vis-anterior">⬅ Anterior</button>
+    <button type="button" class="vis-nav" id="vis-proxima">Próxima ➡</button>
+  </div>
+  <p class="vis-dica">Toque no ✕ ou fora da foto para fechar • Toque duas vezes na foto para ampliar</p>
+</div>
+
 <!-- CONFIRMAÇÃO -->
 <div class="modal-fundo" id="modal">
   <div class="modal">
@@ -393,6 +437,7 @@
   var nTipo = "Televisor", dTipo = "Televisor", dStatus = "Recebido", iTipo = "Placa", iQtd = 1;
   var filtroStatus = "Todos", voltarImprimir = "tela-inicio";
   var confirmarAcao = null;
+  var salvandoStatus = false;
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -471,12 +516,17 @@
     lista.forEach(function(foto, idx){
       var item = document.createElement("div"); item.className = "foto-item";
       var img = document.createElement("img");
-      img.alt = "Foto " + (idx + 1);
+      img.alt = "Foto " + (idx + 1) + " — toque para ver inteira";
+      img.title = "Toque para ver a foto inteira";
       if(foto.url) img.src = foto.url;
+      img.addEventListener("click", function(){ abrirVisualizador(prefixo, idx); });
+      var ver = document.createElement("button");
+      ver.type = "button"; ver.className = "foto-ver"; ver.textContent = "🔍 Ver foto inteira";
+      ver.addEventListener("click", function(){ abrirVisualizador(prefixo, idx); });
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "foto-remover"; btn.textContent = "🗑 Remover esta foto";
-      btn.addEventListener("click", function(){ aoRemover(idx); });
-      item.appendChild(img); item.appendChild(btn);
+      btn.addEventListener("click", function(ev){ ev.stopPropagation(); aoRemover(idx); });
+      item.appendChild(img); item.appendChild(ver); item.appendChild(btn);
       grade.appendChild(item);
     });
     $(prefixo + "-contador").textContent = lista.length + " de " + MAX_FOTOS + " fotos";
@@ -505,6 +555,130 @@
       });
     });
   }
+  /* ---------- visualizador: foto inteira em tela cheia ---------- */
+  var visFotos = [];        /* [{foto, rotulo}] entrada + saída na sequência */
+  var visIndice = 0;
+  var visZoom = 1, visPanX = 0, visPanY = 0;
+  var visToqueTimer = null, visSuprimirClique = false;
+  function abrirVisualizador(prefixo, idx){
+    var entrada = prefixo.charAt(0) === "n" ? nFotosEntrada : dFotosEntrada;
+    var saida = prefixo.charAt(0) === "n" ? nFotosSaida : dFotosSaida;
+    visFotos = entrada.map(function(f){ return { foto: f, rotulo: "Foto de entrada" }; })
+      .concat(saida.map(function(f){ return { foto: f, rotulo: "Foto depois do serviço pronto" }; }));
+    if(!visFotos.length) return;
+    visIndice = (prefixo.indexOf("saida") !== -1 ? entrada.length : 0) + idx;
+    if(visIndice < 0 || visIndice >= visFotos.length) visIndice = 0;
+    $("visualizador").classList.add("aberto");
+    document.body.style.overflow = "hidden";
+    mostrarFotoVisualizador();
+  }
+  function fecharVisualizador(){
+    $("visualizador").classList.remove("aberto");
+    document.body.style.overflow = "";
+    clearTimeout(visToqueTimer); visToqueTimer = null;
+    visZoom = 1; visPanX = 0; visPanY = 0; aplicarZoomVisualizador();
+  }
+  function aplicarZoomVisualizador(){
+    $("vis-img").style.transform =
+      "translate(" + visPanX + "px," + visPanY + "px) scale(" + visZoom + ")";
+  }
+  async function mostrarFotoVisualizador(){
+    var atual = visFotos[visIndice];
+    if(!atual) return;
+    visZoom = 1; visPanX = 0; visPanY = 0; aplicarZoomVisualizador();
+    $("vis-contador").textContent = "Foto " + (visIndice + 1) + " de " + visFotos.length;
+    $("vis-rotulo").textContent = atual.rotulo;
+    $("vis-anterior").disabled = visIndice <= 0;
+    $("vis-proxima").disabled = visIndice >= visFotos.length - 1;
+    var foto = atual.foto, img = $("vis-img"), carregando = $("vis-carregando");
+    /* URL assinada vencida (ou ainda sem prévia): gera outra antes de mostrar */
+    if(foto.path && (!foto.url || (foto.urlExpiraEm && Date.now() > foto.urlExpiraEm))){
+      img.style.display = "none";
+      carregando.style.display = "block";
+      carregando.textContent = "Abrindo a foto…";
+      var urls = await assinarFotos([foto.path]);
+      if(visFotos[visIndice] !== atual) return; /* já trocou de foto/fechou */
+      if(urls[foto.path]){
+        foto.url = urls[foto.path];
+        foto.urlExpiraEm = Date.now() + 55 * 60 * 1000;
+        redesenharFotosNova(); redesenharFotosDetalhe();
+      }
+    }
+    if(foto.url){
+      carregando.style.display = "none";
+      img.style.display = "block";
+      img.src = foto.url;
+    } else {
+      img.style.display = "none";
+      carregando.style.display = "block";
+      carregando.textContent = "Não consegui abrir esta foto agora. Confira a internet e toque nela de novo.";
+    }
+  }
+  function navegarVisualizador(passo){
+    var novo = visIndice + passo;
+    if(novo < 0 || novo >= visFotos.length) return;
+    visIndice = novo;
+    mostrarFotoVisualizador();
+  }
+  $("vis-fechar").addEventListener("click", fecharVisualizador);
+  $("vis-anterior").addEventListener("click", function(){ navegarVisualizador(-1); });
+  $("vis-proxima").addEventListener("click", function(){ navegarVisualizador(1); });
+  /* Tocar fora da foto fecha; tocar na foto fecha, mas o toque duplo amplia */
+  $("vis-palco").addEventListener("click", function(ev){
+    if(visSuprimirClique){ visSuprimirClique = false; return; }
+    if(ev.target !== $("vis-img")){ fecharVisualizador(); return; }
+    if(visToqueTimer){
+      clearTimeout(visToqueTimer); visToqueTimer = null;
+      visZoom = visZoom > 1 ? 1 : 2.5;
+      if(visZoom === 1){ visPanX = 0; visPanY = 0; }
+      aplicarZoomVisualizador();
+    } else {
+      visToqueTimer = setTimeout(function(){
+        visToqueTimer = null;
+        fecharVisualizador();
+      }, 300);
+    }
+  });
+  /* Pinça para ampliar e arrastar para mover quando ampliada */
+  (function(){
+    var palco = $("vis-palco"), pincaDist = 0, pincaZoom = 1;
+    var arrasto = null;
+    function distancia(t){ return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+    palco.addEventListener("touchstart", function(ev){
+      if(ev.touches.length === 2){
+        pincaDist = distancia(ev.touches); pincaZoom = visZoom; arrasto = null;
+        visSuprimirClique = true;
+      } else if(ev.touches.length === 1 && visZoom > 1){
+        arrasto = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, panX: visPanX, panY: visPanY };
+      }
+    }, { passive: true });
+    palco.addEventListener("touchmove", function(ev){
+      if(ev.touches.length === 2 && pincaDist){
+        ev.preventDefault();
+        visZoom = Math.min(4, Math.max(1, pincaZoom * distancia(ev.touches) / pincaDist));
+        if(visZoom === 1){ visPanX = 0; visPanY = 0; }
+        aplicarZoomVisualizador();
+      } else if(arrasto && ev.touches.length === 1){
+        ev.preventDefault();
+        var dx = ev.touches[0].clientX - arrasto.x, dy = ev.touches[0].clientY - arrasto.y;
+        if(Math.abs(dx) + Math.abs(dy) > 8) visSuprimirClique = true;
+        visPanX = arrasto.panX + dx; visPanY = arrasto.panY + dy;
+        aplicarZoomVisualizador();
+      }
+    }, { passive: false });
+    palco.addEventListener("touchend", function(){
+      pincaDist = 0; arrasto = null;
+      /* Se o clique não vier depois da pinça/arrasto, não engole o próximo toque */
+      setTimeout(function(){ visSuprimirClique = false; }, 450);
+    });
+  })();
+  document.addEventListener("keydown", function(ev){
+    if(!$("visualizador").classList.contains("aberto")) return;
+    if(ev.key === "Escape") fecharVisualizador();
+    else if(ev.key === "ArrowLeft") navegarVisualizador(-1);
+    else if(ev.key === "ArrowRight") navegarVisualizador(1);
+  });
+
   function novoCaminhoFoto(){
     var id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
       : (Date.now() + "-" + Math.random().toString(36).slice(2, 12));
@@ -721,7 +895,13 @@
 
   /* ---------- navegação ---------- */
   document.querySelectorAll("[data-voltar]").forEach(function(b){
-    b.addEventListener("click", function(){ mostrar(b.getAttribute("data-voltar")); });
+    b.addEventListener("click", function(){
+      var destino = b.getAttribute("data-voltar");
+      mostrar(destino);
+      /* Lista já sai com o status/dados novos da memória, respeitando o filtro */
+      if(destino === "tela-lista-os") desenharOrdens();
+      if(destino === "tela-estoque") desenharEstoque();
+    });
   });
   $("ir-nova-os").addEventListener("click", function(){ limparNovaOS(); mostrar("tela-nova-os"); });
   $("ir-lista-os").addEventListener("click", function(){ mostrar("tela-lista-os"); carregarOrdens(); });
@@ -877,6 +1057,7 @@
         if(nFotosEntrada.length && nFotosEntrada[0].path)
           osAtual._fotoEntradaUrl = nFotosEntrada[0].url;
       }
+      sincronizarOrdemNaLista(osAtual);
       $("salva-numero").textContent = "Nº " + osAtual.numero;
       var aviso = $("salva-aviso");
       if(falhas.length){
@@ -951,6 +1132,72 @@
   }
   $("os-busca").addEventListener("input", desenharOrdens);
 
+  /* ---------- manter tela e lista sempre com o dado mais novo, sem recarregar ---------- */
+  function sincronizarOrdemNaLista(o){
+    if(!o) return;
+    for(var i = 0; i < ordens.length; i++){
+      if(ordens[i].id === o.id){ ordens[i] = o; desenharOrdens(); return; }
+    }
+    ordens.unshift(o);
+    desenharOrdens();
+  }
+  function atualizarSeloDetalhe(){
+    var selo = $("d-selo");
+    selo.textContent = dStatus;
+    selo.className = "selo " + classeStatus(dStatus);
+  }
+  function atualizarDatasDetalhe(){
+    if(!osAtual) return;
+    $("d-datas").innerHTML = "Entrada: <b style='color:#fff'>" + esc(fmtData(osAtual.data_entrada || osAtual.criado_em)) + "</b>" +
+      (osAtual.data_entrega ? "<br>Entregue em: <b style='color:#fff'>" + esc(fmtData(osAtual.data_entrega)) + "</b>" : "");
+  }
+  function feedbackStatus(texto, tipo){
+    var el = $("d-status-msg");
+    el.textContent = texto || "";
+    el.className = "msg" + (texto ? " " + (tipo || "info") : "");
+  }
+  function montarStatus(){
+    montarEscolhas("d-status", STATUS, dStatus, function(v){ mudarStatus(v); });
+    if(salvandoStatus)
+      $("d-status").querySelectorAll(".escolha").forEach(function(b){ b.disabled = true; });
+  }
+  /* Tocar no status já salva no Supabase e atualiza detalhe + lista na hora */
+  async function mudarStatus(novo){
+    if(!osAtual || salvandoStatus) return;
+    var anterior = osAtual.status || dStatus;
+    if(novo === anterior){ dStatus = novo; atualizarSeloDetalhe(); return; }
+    salvandoStatus = true;
+    dStatus = novo;
+    atualizarSeloDetalhe();
+    $("d-status").querySelectorAll(".escolha").forEach(function(b){ b.disabled = true; });
+    $("d-salvar").disabled = true;
+    feedbackStatus("Salvando a situação “" + novo + "”…", "info");
+    var dados = { status: novo };
+    if(novo === "Entregue") dados.data_entrega = osAtual.data_entrega || new Date().toISOString();
+    else dados.data_entrega = null;
+    try{
+      var r = await comTempoLimite(
+        sb.from("ordens_servico").update(dados).eq("id", osAtual.id).select().single(), 30000);
+      if(r.error) throw r.error;
+      var fotoUrl = osAtual._fotoEntradaUrl;
+      osAtual = r.data;
+      osAtual._fotoEntradaUrl = fotoUrl;
+      dStatus = osAtual.status;
+      sincronizarOrdemNaLista(osAtual);
+      atualizarDatasDetalhe();
+      feedbackStatus("✅ Status atualizado: " + dStatus, "ok");
+    }catch(e){
+      dStatus = anterior;
+      feedbackStatus("⚠ Não consegui mudar a situação para “" + novo +
+        "”. Confira a internet e toque de novo. Continua: " + anterior + ".", "erro");
+    }finally{
+      salvandoStatus = false;
+      $("d-salvar").disabled = false;
+      montarStatus();
+      atualizarSeloDetalhe();
+    }
+  }
+
   /* ---------- detalhe da OS ---------- */
   function fotosSalvas(paths, legado){
     var lista = (Array.isArray(paths) ? paths : []).map(function(path){
@@ -979,10 +1226,11 @@
     $("d-valor").value = (o.valor === null || o.valor === undefined)
       ? "" : Number(o.valor).toFixed(2).replace(".",",");
     montarEscolhas("d-tipos", TIPOS_APARELHO, dTipo, function(v){ dTipo = v; });
-    montarEscolhas("d-status", STATUS, dStatus, function(v){ dStatus = v; });
+    montarStatus();
+    atualizarSeloDetalhe();
+    feedbackStatus("", "");
     redesenharFotosDetalhe();
-    $("d-datas").innerHTML = "Entrada: <b style='color:#fff'>" + esc(fmtData(o.data_entrada || o.criado_em)) + "</b>" +
-      (o.data_entrega ? "<br>Entregue em: <b style='color:#fff'>" + esc(fmtData(o.data_entrega)) + "</b>" : "");
+    atualizarDatasDetalhe();
     msg("d-msg","");
     mostrar("tela-detalhe-os");
     /* Prévias das fotos guardadas no Storage (link temporário de 1 hora) */
@@ -991,7 +1239,10 @@
     if(paths.length){
       var urls = await assinarFotos(paths);
       dFotosEntrada.concat(dFotosSaida).forEach(function(f){
-        if(f.path && urls[f.path]) f.url = urls[f.path];
+        if(f.path && urls[f.path]){
+          f.url = urls[f.path];
+          f.urlExpiraEm = Date.now() + 55 * 60 * 1000;
+        }
       });
       if(dFotosEntrada.length && dFotosEntrada[0].url)
         osAtual._fotoEntradaUrl = dFotosEntrada[0].url;
@@ -1054,13 +1305,16 @@
         dFotosRemovidas = [];
       }
       redesenharFotosDetalhe();
+      dStatus = osAtual.status;
+      montarStatus();
+      atualizarSeloDetalhe();
+      sincronizarOrdemNaLista(osAtual);
       if(falhas.length)
         msg("d-msg","⚠ Alterações salvas, mas não consegui enviar: " + falhas.join(", ") +
           ". Confira a internet e toque em Salvar alterações de novo.");
       else
         msg("d-msg","✅ Alterações salvas!", "ok");
-      $("d-datas").innerHTML = "Entrada: <b style='color:#fff'>" + esc(fmtData(osAtual.data_entrada || osAtual.criado_em)) + "</b>" +
-        (osAtual.data_entrega ? "<br>Entregue em: <b style='color:#fff'>" + esc(fmtData(osAtual.data_entrega)) + "</b>" : "");
+      atualizarDatasDetalhe();
     }catch(e){
       msg("d-msg","Não consegui salvar. Confira a internet e tente de novo.");
     }finally{
@@ -1082,8 +1336,9 @@
       if(paths.length){
         try{ await sb.storage.from("fotos-os").remove(paths); }catch(e){}
       }
+      ordens = ordens.filter(function(o){ return o.id !== osAtual.id; });
       osAtual = null; dFotosRemovidas = [];
-      mostrar("tela-lista-os"); carregarOrdens();
+      mostrar("tela-lista-os"); desenharOrdens();
     });
   });
 
@@ -1226,7 +1481,7 @@
   }
   $("imprimir-voltar").addEventListener("click", function(){
     mostrar(voltarImprimir);
-    if(voltarImprimir === "tela-lista-os") carregarOrdens();
+    if(voltarImprimir === "tela-lista-os") desenharOrdens();
   });
   $("imprimir-btn").addEventListener("click", function(){ window.print(); });
 
