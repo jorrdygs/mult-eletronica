@@ -1,6 +1,6 @@
 // MULT ELETRONICA - service worker simples
 // Cache apenas do proprio app (mesma origem). Chamadas ao Supabase nunca sao cacheadas.
-const CACHE = 'mult-eletronica-v1';
+const CACHE = 'mult-eletronica-v2';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

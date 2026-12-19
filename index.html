@@ -102,6 +102,14 @@
   .sugestao .de-marca{display:block;font-size:.95rem;font-weight:normal;color:#bbb}
   .sugestao.adicionar .de-marca{color:#333}
   .busca{margin-bottom:14px}
+  .busca-rotulo{font-size:1.05rem;font-weight:bold;margin:16px 0 8px}
+  .busca-tipos{margin:0 0 12px}
+  .busca-tipos .filtro{min-height:60px;font-size:1.1rem;padding:12px 22px}
+  .busca-linha{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}
+  .busca-linha .busca{flex:1;min-width:0;margin-bottom:0}
+  .busca-limpar{flex:0 0 auto;min-height:60px;font-size:1.1rem;font-weight:bold;
+    background:#3a0d0d;color:#ff8a80;border:3px solid #c62828;border-radius:14px;padding:10px 18px}
+  .busca-dica{color:#ccc;font-size:1rem;line-height:1.45;margin:0 0 4px}
   .filtros{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 18px}
   .filtro{min-height:54px;font-size:1.05rem;font-weight:bold;border-radius:999px;padding:10px 20px;
     background:#1a1a1a;color:#fff;border:3px solid #555}
@@ -288,7 +296,15 @@
   <section id="tela-lista-os" class="tela">
     <button class="voltar" data-voltar="tela-inicio">⬅ Voltar</button>
     <h2>Ordens de serviço</h2>
-    <input type="text" class="busca" id="os-busca" placeholder="🔎 Buscar cliente, CPF, nº da OS, modelo ou série">
+    <p class="busca-rotulo" id="os-busca-rotulo" style="margin-top:4px">Pesquisar por:</p>
+    <div class="filtros busca-tipos" id="os-busca-tipos" role="group" aria-labelledby="os-busca-rotulo"></div>
+    <div class="busca-linha">
+      <input type="text" class="busca" id="os-busca" autocomplete="off" enterkeyhint="search"
+        placeholder="🔎 Nome, CPF, nº da OS, modelo ou série">
+      <button type="button" class="busca-limpar" id="os-busca-limpar" hidden>✕ Limpar</button>
+    </div>
+    <p class="busca-dica" id="os-busca-dica"></p>
+    <p class="busca-rotulo">Situação do aparelho:</p>
     <div class="filtros" id="os-filtros"></div>
     <div class="msg" id="lista-msg"></div>
     <div id="os-lista"></div>
@@ -451,6 +467,24 @@
   var TIPOS_APARELHO = ["Televisor","Micro-ondas","Patinete elétrico","Outro"];
   var STATUS = ["Recebido","Em conserto","Pronto","Entregue","Sem conserto"];
   var FILTROS = ["Todos","Recebido","Em conserto","Pronto","Entregue"];
+  /* Seletor do tipo de pesquisa na lista de OS */
+  var TIPOS_BUSCA_OS = [
+    { id: "tudo", rotulo: "Tudo", inputmode: "text",
+      placeholder: "🔎 Nome, CPF, nº da OS, modelo ou série",
+      dica: "Pesquisa em tudo ao mesmo tempo. Para achar a OS Nº 5, é só digitar 5." },
+    { id: "numero", rotulo: "Nº da OS", inputmode: "numeric",
+      placeholder: "Digite o número da OS",
+      dica: "Pesquisa só pelo número da OS. Digite 5 para achar a OS Nº 5." },
+    { id: "nome", rotulo: "Nome", inputmode: "text",
+      placeholder: "Digite o nome do cliente",
+      dica: "Pesquisa só pelo nome do cliente." },
+    { id: "cpf", rotulo: "CPF", inputmode: "numeric",
+      placeholder: "Digite o CPF do cliente",
+      dica: "Pesquisa só pelo CPF. Pode digitar com ou sem pontos e traço." },
+    { id: "modelo", rotulo: "Modelo", inputmode: "text",
+      placeholder: "Digite o modelo do aparelho",
+      dica: "Pesquisa pelo modelo do aparelho (e pela marca)." }
+  ];
   var TIPOS_ESTOQUE = ["Placa","Componente","Outro"];
 
   var MARCAS_INICIAIS = ["Samsung","LG","TCL","Philips","AOC","Sony","Panasonic","Semp","Philco",
@@ -465,6 +499,7 @@
   var dFotosRemovidas = []; /* paths a apagar do Storage ao salvar o detalhe */
   var nTipo = "Televisor", dTipo = "Televisor", dStatus = "Recebido", iTipo = "Placa", iQtd = 1;
   var filtroStatus = "Todos", voltarImprimir = "tela-inicio";
+  var tipoBuscaOS = "tudo";
   var confirmarAcao = null;
   var salvandoStatus = false;
 
@@ -1126,24 +1161,127 @@
     ordens.forEach(function(o){ lembrarMarcaModelo(o.marca, o.modelo); });
     desenharOrdens();
   }
+  /* BUSCA-OS-INICIO: lógica pura da pesquisa (testável fora da tela).
+     Pontuação: menor é melhor; -1 é "não combina". */
+  /* "5", "#5", "0005", "os 5", "OS5", "nº 5" viram "5"; outro texto vira null */
+  function numeroBuscadoOS(busca){
+    var b = semAcento(String(busca || "").trim());
+    var m = b.match(/^(?:os)?\s*[#n]?\s*[º°.]?\s*0*(\d+)$/);
+    return m ? m[1] : null;
+  }
+  /* 0 = número exato, 1 = começa com o digitado, 2 = contém o digitado */
+  function relevanciaNumeroOS(numero, digitos){
+    var num = soDigitos(String(numero == null ? "" : numero)).replace(/^0+(?=\d)/, "");
+    if(!num || !digitos) return -1;
+    if(num === digitos) return 0;
+    if(num.indexOf(digitos) === 0) return 1;
+    if(num.indexOf(digitos) !== -1) return 2;
+    return -1;
+  }
+  function pontuarBuscaOS(o, buscaBruta, tipo){
+    var busca = String(buscaBruta || "").trim();
+    if(!busca) return 0;
+    var buscaNorm = semAcento(busca);
+    var buscaDigitos = soDigitos(busca);
+    if(tipo === "numero"){
+      /* Só pelo número, aceitando qualquer formato: ficam só os dígitos */
+      var digitos = buscaDigitos.replace(/^0+(?=\d)/, "");
+      if(!digitos) return -1;
+      return relevanciaNumeroOS(o.numero, digitos);
+    }
+    if(tipo === "nome"){
+      return semAcento(o.cliente_nome).indexOf(buscaNorm) !== -1 ? 0 : -1;
+    }
+    if(tipo === "cpf"){
+      if(!buscaDigitos) return -1;
+      var cpf = soDigitos(o.cliente_cpf);
+      if(cpf.indexOf(buscaDigitos) === 0) return 0;
+      return cpf.indexOf(buscaDigitos) !== -1 ? 1 : -1;
+    }
+    if(tipo === "modelo"){
+      if(semAcento(o.modelo).indexOf(buscaNorm) !== -1) return 0;
+      if(semAcento(o.marca).indexOf(buscaNorm) !== -1) return 1;
+      return -1;
+    }
+    /* "tudo": número da OS primeiro (exato no topo), depois o resto */
+    var digitosOS = numeroBuscadoOS(busca);
+    if(digitosOS){
+      var rel = relevanciaNumeroOS(o.numero, digitosOS);
+      if(rel !== -1) return rel;
+    }
+    var texto = semAcento([o.cliente_nome, o.modelo, o.marca, o.numero_serie, o.tipo_aparelho]
+      .join(" "));
+    if(texto.indexOf(buscaNorm) !== -1) return 3;
+    if(buscaDigitos.length >= 3){
+      if(soDigitos(o.cliente_cpf).indexOf(buscaDigitos) !== -1) return 4;
+      if(soDigitos(o.cliente_telefone).indexOf(buscaDigitos) !== -1) return 4;
+      if(soDigitos(o.numero_serie).indexOf(buscaDigitos) !== -1) return 4;
+    }
+    return -1;
+  }
+  function filtrarOrdensBusca(lista, busca, tipo){
+    var texto = String(busca || "").trim();
+    if(!texto) return lista.slice();
+    return lista
+      .map(function(o, i){ return { o: o, i: i, p: pontuarBuscaOS(o, texto, tipo) }; })
+      .filter(function(x){ return x.p !== -1; })
+      .sort(function(a, b){ return (a.p - b.p) || (a.i - b.i); })
+      .map(function(x){ return x.o; });
+  }
+  /* BUSCA-OS-FIM */
+
+  /* Seletor "Pesquisar por": Tudo / Nº da OS / Nome / CPF / Modelo */
+  function montarSeletorBuscaOS(){
+    var box = $("os-busca-tipos"); box.innerHTML = "";
+    TIPOS_BUSCA_OS.forEach(function(cfg){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "filtro" + (cfg.id === tipoBuscaOS ? " ativo" : "");
+      b.textContent = cfg.rotulo;
+      b.setAttribute("aria-pressed", cfg.id === tipoBuscaOS ? "true" : "false");
+      b.addEventListener("click", function(){ aplicarTipoBuscaOS(cfg.id, true); });
+      box.appendChild(b);
+    });
+  }
+  function aplicarTipoBuscaOS(tipo, focar){
+    tipoBuscaOS = tipo;
+    var cfg = TIPOS_BUSCA_OS.filter(function(c){ return c.id === tipo; })[0] || TIPOS_BUSCA_OS[0];
+    var input = $("os-busca");
+    input.placeholder = cfg.placeholder;
+    input.setAttribute("inputmode", cfg.inputmode);
+    $("os-busca-dica").textContent = cfg.dica;
+    montarSeletorBuscaOS();
+    desenharOrdens(); /* reaplica na hora com o texto já digitado */
+    if(focar){
+      try{ input.focus({ preventScroll: true }); }catch(e){ input.focus(); }
+    }
+  }
+
   function desenharOrdens(){
-    var busca = $("os-busca").value.trim().toLowerCase();
-    var lista = ordens.filter(function(o){
-      if(filtroStatus !== "Todos" && o.status !== filtroStatus) return false;
-      if(!busca) return true;
-      var texto = [o.numero, o.cliente_nome, o.modelo, o.numero_serie, o.marca, o.tipo_aparelho,
-                   o.cliente_cpf || "", formatarCpf(o.cliente_cpf || "")]
-        .join(" ").toLowerCase();
-      if(texto.indexOf(busca) !== -1) return true;
-      var buscaDigitos = soDigitos(busca);
-      return buscaDigitos.length >= 3 && soDigitos(o.cliente_cpf).indexOf(buscaDigitos) !== -1;
+    var buscaValor = $("os-busca").value;
+    $("os-busca-limpar").hidden = !buscaValor;
+    var combinam = filtrarOrdensBusca(ordens, buscaValor, tipoBuscaOS);
+    var lista = combinam.filter(function(o){
+      return filtroStatus === "Todos" || o.status === filtroStatus;
     });
     var box = $("os-lista"); box.innerHTML = "";
     if(!lista.length){
-      box.innerHTML = '<p class="vazio">' +
-        (ordens.length ? "Nenhuma ordem de serviço encontrada nessa busca."
-                       : "Nenhuma ordem de serviço ainda.<br>Toque em “Nova ordem de serviço” para começar.") +
-        "</p>";
+      var textoVazio;
+      if(!ordens.length){
+        textoVazio = "Nenhuma ordem de serviço ainda.<br>Toque em “Nova ordem de serviço” para começar.";
+      } else if(combinam.length && filtroStatus !== "Todos"){
+        textoVazio = "Achei " + combinam.length + (combinam.length === 1 ? " OS" : " OSs") +
+          (buscaValor.trim() ? " nessa pesquisa" : "") +
+          ", mas nenhuma está como “" + esc(filtroStatus) + "”." +
+          "<br>Toque em “Todos” na situação aqui em cima para ver.";
+      } else if(tipoBuscaOS === "numero" && buscaValor.trim()){
+        textoVazio = "Nenhuma OS com o número “" + esc(buscaValor.trim()) + "”." +
+          "<br>Confira o número ou toque em “Tudo” para pesquisar de outro jeito.";
+      } else {
+        textoVazio = "Nenhuma ordem de serviço encontrada nessa busca." +
+          "<br>Confira o que digitou ou toque em “✕ Limpar”.";
+      }
+      box.innerHTML = '<p class="vazio">' + textoVazio + "</p>";
       return;
     }
     lista.forEach(function(o){
@@ -1160,6 +1298,11 @@
     });
   }
   $("os-busca").addEventListener("input", desenharOrdens);
+  $("os-busca-limpar").addEventListener("click", function(){
+    $("os-busca").value = "";
+    desenharOrdens();
+    try{ $("os-busca").focus({ preventScroll: true }); }catch(e){ $("os-busca").focus(); }
+  });
 
   /* ---------- manter tela e lista sempre com o dado mais novo, sem recarregar ---------- */
   function sincronizarOrdemNaLista(o){
@@ -1546,6 +1689,7 @@
   redesenharFotosNova(); redesenharFotosDetalhe();
 
   montarFiltros();
+  aplicarTipoBuscaOS("tudo", false);
   iniciar();
 })();
 </script>
